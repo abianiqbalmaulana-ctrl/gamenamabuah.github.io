@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Nama Buah 🍉 (Waktu & Kesempatan)</title>
+    <style>
+        /* Gaya Latar Belakang Baru */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            /* Gradient Background Lembut */
+            background: linear-gradient(135deg, #e0f7fa 0%, #f9fbe7 100%);
+            color: #333;
+        }
+
+        /* Gaya Kontainer Utama Baru */
+        .container {
+            background-color: #ffffff;
+            padding: 40px 50px;
+            border-radius: 25px; /* Lebih membulat */
+            /* Shadow yang lebih dalam dan menarik */
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2); 
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid #ddd;
+        }
+
+        h1 {
+            color: #66BB6A; /* Hijau yang lebih cerah */
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Area Status Game (Waktu & Kesempatan) - Dibuat seperti badge */
+        #game-status {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0 25px 0;
+            padding: 10px 0;
+            background-color: #f0f4c3; /* Latar belakang status yang lembut */
+            border-radius: 10px;
+            border: 1px solid #e6ee9c;
+        }
+        
+        /* Gaya untuk setiap status (Timer dan Lives) */
+        #timer-display, #lives-display {
+            font-size: 1.1em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        #timer-display {
+            color: #D84315; /* Merah oranye untuk Waktu */
+        }
+        
+        #lives-display {
+            color: #C62828; /* Merah untuk Kesempatan */
+        }
+
+        .status-icon {
+            margin-right: 8px;
+            font-size: 1.3em;
+        }
+
+        #player-info-display {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #388E3C;
+            margin-bottom: 10px;
+            padding: 5px;
+        }
+        
+        #score-display { 
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #FFB300; /* Kuning/Emas untuk Skor */
+            margin-bottom: 20px;
+        }
+
+        /* Area Setup Nama & Kesulitan */
+        #name-setup {
+            padding: 25px;
+            border: 2px solid #B3E5FC; /* Solid border lebih bersih */
+            border-radius: 15px;
+            margin-bottom: 25px;
+            background-color: #F8F9FA;
+        }
+        
+        #player-name-input, #difficulty-select {
+            padding: 12px;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            border: 1px solid #90CAF9; /* Border biru muda */
+            border-radius: 8px;
+            width: 90%;
+            box-sizing: border-box;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        #player-name-input:focus, #difficulty-select:focus {
+             border-color: #03A9F4;
+             outline: none;
+        }
+        
+        /* Tombol Start */
+        #start-button {
+            padding: 12px 25px;
+            font-size: 1.2em;
+            background-color: #03A9F4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        #start-button:hover {
+            background-color: #0288D1;
+            transform: translateY(-2px);
+        }
+
+        /* Gambar Buah */
+        #fruit-image {
+            width: 180px; /* Lebih besar */
+            height: 180px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 5px solid #FFCC80; /* Border warna buah */
+        }
+
+        /* Kata Acak */
+        #scrambled-word {
+            font-family: 'Courier New', monospace; /* Font yang berbeda untuk efek */
+            font-size: 3em; /* Lebih besar */
+            font-weight: 900;
+            letter-spacing: 8px; /* Jarak yang lebih lebar */
+            margin: 25px 0;
+            padding: 15px;
+            border: 3px solid #FF9800;
+            display: inline-block;
+            background-color: #FFFDE7;
+            color: #C47F00; /* Warna teks yang lebih gelap */
+            border-radius: 10px;
+        }
+
+        /* Input Tebakan */
+        #guess-input {
+            padding: 12px;
+            font-size: 1.3em;
+            margin-right: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            width: 45%;
+            transition: border-color 0.3s;
+        }
+        #guess-input:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+
+        /* Tombol Tebak */
+        #submit-button {
+            padding: 12px 25px;
+            font-size: 1.3em;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        #submit-button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+        #submit-button:disabled {
+            background-color: #BDBDBD;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        
+        /* Tombol Restart */
+        #restart-button {
+             padding: 12px 25px;
+             font-size: 1.3em;
+             background-color: #2196F3;
+             color: white;
+             border: none;
+             border-radius: 8px;
+             cursor: pointer;
+             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+             transition: background-color 0.3s, transform 0.1s;
+             display: none;
+             margin-top: 30px;
+        }
+        
+        #restart-button:hover {
+            background-color: #0d8cd4;
+            transform: translateY(-2px);
+        }
+
+        /* Pesan Status */
+        #message {
+            margin-top: 25px;
+            padding: 10px;
+            font-weight: bold;
+            font-size: 1.2em;
+            min-height: 20px;
+            border-radius: 8px;
+        }
+
+        .correct {
+            color: #2E7D32;
+            background-color: #E8F5E9;
+        }
+
+        .incorrect {
+            color: #D32F2F;
+            background-color: #FFEBEE;
+        }
+        
+        /* Gaya untuk Copyright */
+        .copyright {
+            margin-top: 25px;
+            padding: 10px 0;
+            font-size: 0.9em;
+            color: #757575; /* Abu-abu sedang */
+            text-align: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Tebak Nama Buah Seru! 🍓</h1>
+    
+    <div id="name-setup">
+        <p>Silakan masukkan nama Anda dan pilih tingkat kesulitan:</p>
+        <input type="text" id="player-name-input" placeholder="Nama Anda" autofocus>
+        
+        <select id="difficulty-select">
+            <option value="EASY">Mudah (30 Detik)</option>
+            <option value="MEDIUM">Sedang (20 Detik)</option>
+            <option value="HARD">Sulit (10 Detik)</option>
+        </select>
+        
+        <button id="start-button">Mulai Tantangan! 🔥</button>
+    </div>
+
+    <div id="game-content">
+        <div id="player-info-display">Pemain: ...</div>
+        
+        <div id="game-status">
+            <span id="timer-display"><span class="status-icon">⏳</span> Waktu: --</span>
+            <span id="lives-display"><span class="status-icon">❤️</span> Kesempatan: 5</span>
+        </div>
+        
+        <div id="score-display">Skor: 0 / 10</div> 
+        
+        <img id="fruit-image" src="" alt="Gambar Buah Tertebak">
+        
+        <p id="instruction-text">Susunlah huruf-huruf acak di bawah ini menjadi nama buah yang benar:</p>
+        
+        <div id="scrambled-word"></div>
+        
+        <input type="text" id="guess-input" placeholder="Ketik tebakan Anda..." >
+        <button id="submit-button">Tebak ✅</button>
+        
+        <div id="message"></div>
+        
+        <button id="restart-button" onclick="resetGame()">Main Lagi 🔄</button>
+    </div>
+</div>
+
+<div class="copyright">
+    &copy; Copyright 2025 by Abian & Taufik SMAN 2 NGADIROJO
+</div>
+<script>
+    // --- Data Kesulitan & Waktu ---
+    const difficultyLevels = {
+        EASY: 30,
+        MEDIUM: 20,
+        HARD: 10
+    };
+    const STARTING_LIVES = 5; // Kesempatan awal
+
+    // --- Daftar Buah (Data) - 10 BUAH ---
+    const allFruits = [
+        { name: "APEL", image_url: "https://res-5.cloudinary.com/dk0z4ums3/image/upload/v1630331721/attached_image/jarang-bertemu-dokter-berkat-manfaat-apel-0-alodokter.jpg" },
+        { name: "MANGGA", image_url: "https://www.tanamanmart.com/wp-content/uploads/2017/02/harum-manis-1.jpg" },
+        { name: "PISANG", image_url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Bananas.jpg/800px-Bananas.jpg" },
+        { name: "JERUK", image_url: "https://awsimages.detik.net.id/customthumb/2015/11/07/297/134520_mandarincover.jpg?w=700&q=90" },
+        { name: "NANAS", image_url: "https://klinikpelitasehat.com/uploads/post/manfaat-nanas-madu-doktersehat1.jpg" },
+        { name: "SEMANGKA", image_url: "https://awsimages.detik.net.id/community/media/visual/2023/12/08/ilustrasi-buah-semangka_43.jpeg?w=700&q=90" },
+        { name: "ANGGUR", image_url: "https://tokobibit.com/wp-content/uploads/2025/08/CkeiPTtn1EayL3FCkesfocN0ASbrg2QqL2POS0ldwtA.jpg" }, 
+        { name: "RAMBUTAN", image_url: "https://img-cdn.medkomtek.com/IaU062wubOvKYNiB-fFQvWkna_g=/730x411/smart/filters:quality(100):format(webp)/article/tJaXkzeMW-LK8N9txv9Yc/original/006689400_1553156878-Mengupas-Kandungan-Gizi-dan-Manfaat-Buah-Rambutan-By-Novian-Fazli-Shutterstock.jpg?w=128&q=100" }, 
+        { name: "DURIAN", image_url: "https://cdns.klimg.com/merdeka.com/i/w/news/2022/11/26/1496188/540x270/dikenal-sebagai-raja-buah-inilah-4-manfaat-baik-dari-durian-untuk-kesehatan-tubuh.jpg" } 
+    ];
+    
+    // --- Variabel Game State ---
+    let availableFruits = [];
+    let currentFruitObject = null;
+    let isGameRunning = false;
+    let score = 0;
+    let playerName = "Pemain";
+    let lives = STARTING_LIVES;
+    let timeRemaining = 0;
+    let timerInterval = null; // Untuk menyimpan ID interval waktu
+    const maxScore = allFruits.length; // Nilai ini otomatis 10
+
+    // --- Elemen DOM ---
+    const nameSetupDiv = document.getElementById('name-setup');
+    const gameContentDiv = document.getElementById('game-content');
+    const playerNameInput = document.getElementById('player-name-input');
+    const difficultySelect = document.getElementById('difficulty-select'); 
+    const startButton = document.getElementById('start-button');
+    
+    const playerNameDisplay = document.getElementById('player-info-display');
+    const timerDisplay = document.getElementById('timer-display'); 
+    const livesDisplay = document.getElementById('lives-display'); 
+    const fruitImageElement = document.getElementById('fruit-image');
+    const scrambledWordElement = document.getElementById('scrambled-word');
+    const guessInput = document.getElementById('guess-input');
+    const messageElement = document.getElementById('message');
+    const scoreDisplay = document.getElementById('score-display');
+    const submitButton = document.getElementById('submit-button');
+    const restartButton = document.getElementById('restart-button');
+    const instructionText = document.getElementById('instruction-text');
+
+    // --- Fungsi Helper ---
+    function shuffleWord(word) {
+        let array = word.split('');
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array.join('');
+    }
+
+    function updateScoreDisplay() {
+        playerNameDisplay.textContent = `Pemain: ${playerName}`;
+        scoreDisplay.textContent = `Skor: ${score} / ${maxScore}`; // Menggunakan maxScore (10)
+        // Perbarui tampilan waktu dan kesempatan dengan ikon
+        const selectedDifficulty = difficultySelect.value;
+        const timeLimit = difficultyLevels[selectedDifficulty];
+        timerDisplay.innerHTML = `<span class="status-icon">⏳</span> Waktu: ${timeRemaining}s (${timeLimit}s)`;
+        livesDisplay.innerHTML = `<span class="status-icon">❤️</span> Kesempatan: ${lives}`;
+    }
+
+    function displayFruitImage() {
+        fruitImageElement.src = currentFruitObject.image_url;
+        fruitImageElement.alt = currentFruitObject.name;
+        fruitImageElement.style.display = 'block';
+    }
+    
+    function resetTimer() {
+        clearInterval(timerInterval);
+        // Tampilan waktu direset ke waktu yang tersisa saat ini
+        const selectedDifficulty = difficultySelect.value;
+        const timeLimit = difficultyLevels[selectedDifficulty];
+        timerDisplay.innerHTML = `<span class="status-icon">⏳</span> Waktu: ${timeRemaining}s (${timeLimit}s)`;
+    }
+    
+    function startTimer() {
+        resetTimer(); 
+
+        const selectedDifficulty = difficultySelect.value;
+        timeRemaining = difficultyLevels[selectedDifficulty] || 30; 
+        updateScoreDisplay(); // Inisialisasi tampilan waktu
+
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateScoreDisplay(); // Perbarui tampilan waktu
+
+            if (timeRemaining <= 0) {
+                resetTimer();
+                handleTimeOut(); 
+            }
+        }, 1000);
+    }
+    
+    function handleTimeOut() {
+        if (!isGameRunning) return;
+
+        lives--;
+        updateScoreDisplay();
+
+        if (lives <= 0) {
+            finalGameOver(`Waktu habis, ${playerName}! Kesempatan Anda (${STARTING_LIVES}) telah habis.`);
+            return;
+        }
+
+        messageElement.textContent = `⏰ Waktu habis! Jawabannya adalah ${currentFruitObject.name}. Anda kehilangan 1 kesempatan. Sisa: ${lives}. Buah berikutnya dalam 3 detik...`;
+        messageElement.className = 'incorrect';
+        isGameRunning = false;
+        displayFruitImage();
+        submitButton.disabled = true;
+
+        setTimeout(newGame, 3000);
+    }
+
+    // --- Fungsi Utama Game ---
+    
+    function initGame() {
+        availableFruits = [...allFruits]; 
+        score = 0;
+        lives = STARTING_LIVES; 
+        guessInput.style.display = 'inline-block';
+        
+        nameSetupDiv.style.display = 'none'; 
+        gameContentDiv.style.display = 'block'; 
+        
+        updateScoreDisplay();
+        newGame();
+    }
+    
+    function newGame() {
+        resetTimer(); 
+
+        if (availableFruits.length === 0) {
+            endGame();
+            return;
+        }
+        
+        isGameRunning = true;
+        
+        const randomIndex = Math.floor(Math.random() * availableFruits.length);
+        currentFruitObject = availableFruits[randomIndex];
+        const currentFruitName = currentFruitObject.name;
+        
+        let newScrambledWord = shuffleWord(currentFruitName);
+        while (newScrambledWord === currentFruitName && currentFruitName.length > 1) {
+             newScrambledWord = shuffleWord(currentFruitName);
+        }
+        const scrambledWord = newScrambledWord;
+
+        // Reset tampilan
+        fruitImageElement.style.display = 'none';
+        fruitImageElement.src = '';
+        scrambledWordElement.textContent = scrambledWord;
+        guessInput.value = '';
+        messageElement.textContent = `Ayo ${playerName}, tebak buah apa ini!`;
+        messageElement.className = '';
+        submitButton.disabled = false;
+        restartButton.style.display = 'none';
+        instructionText.style.display = 'block';
+        guessInput.focus();
+        
+        startTimer(); 
+    }
+
+    function checkGuess() {
+        if (!isGameRunning) return;
+
+        const userGuess = guessInput.value.trim().toUpperCase();
+        const currentFruitName = currentFruitObject.name;
+
+        if (userGuess === "") {
+            messageElement.textContent = `Masukkan tebakan Anda, ${playerName}!`;
+            messageElement.className = 'incorrect';
+            return;
+        }
+
+        if (userGuess === currentFruitName) {
+            // Jawaban Benar
+            resetTimer(); 
+            score++;
+            
+            const fruitIndex = availableFruits.findIndex(f => f.name === currentFruitName);
+            availableFruits.splice(fruitIndex, 1);
+            
+            messageElement.textContent = `🎉 BENAR! Jawabannya adalah ${currentFruitName}. ${availableFruits.length > 0 ? 'Buah berikutnya dalam 3 detik...' : 'Anda telah menebak semua buah!'}`;
+            messageElement.className = 'correct';
+            isGameRunning = false;
+            displayFruitImage();
+            submitButton.disabled = true;
+            updateScoreDisplay(); 
+            
+            setTimeout(newGame, 3000);
+        } else {
+            // Jawaban Salah: Kurangi kesempatan
+            lives--;
+            updateScoreDisplay(); 
+
+            if (lives <= 0) {
+                finalGameOver(`Jawaban salah! Kesempatan Anda (${STARTING_LIVES}) telah habis.`);
+                return;
+            }
+
+            messageElement.textContent = `❌ Salah, ${playerName}. Kesempatan berkurang 1! Sisa: ${lives}. Coba lagi.`;
+            messageElement.className = 'incorrect';
+            guessInput.value = '';
+            guessInput.focus();
+        }
+    }
+    
+    function endGame() {
+        resetTimer(); 
+        submitButton.disabled = true;
+        guessInput.style.display = 'none';
+        scrambledWordElement.textContent = 'SELESAI!';
+        instructionText.style.display = 'none';
+        fruitImageElement.style.display = 'none';
+        
+        messageElement.textContent = `🥳 SELAMAT, ${playerName}! Anda telah berhasil menyelesaikan permainan tebak ${maxScore} buah pada tingkat kesulitan ${difficultySelect.value} dengan sisa ${lives} kesempatan! Skor akhir: ${score}/${maxScore}.`;
+        messageElement.className = 'correct';
+        
+        restartButton.style.display = 'block';
+    }
+
+    function finalGameOver(reason) {
+        resetTimer(); 
+        isGameRunning = false;
+        submitButton.disabled = true;
+        guessInput.style.display = 'none';
+        scrambledWordElement.textContent = 'GAME OVER';
+        instructionText.style.display = 'none';
+        fruitImageElement.style.display = 'none';
+
+        messageElement.textContent = `😭 GAME OVER, ${playerName}! ${reason} Anda gagal menyelesaikan permainan. Skor akhir: ${score}/${maxScore}.`;
+        messageElement.className = 'incorrect';
+        
+        restartButton.textContent = 'Coba Lagi 🔄';
+        restartButton.style.display = 'block';
+    }
+    
+    function resetGame() {
+        gameContentDiv.style.display = 'none';
+        nameSetupDiv.style.display = 'block';
+        playerNameInput.focus();
+    }
+    
+    function setPlayerNameAndStart() {
+        let inputName = playerNameInput.value.trim();
+        if (inputName) {
+            playerName = inputName.substring(0, 1).toUpperCase() + inputName.substring(1).toLowerCase(); 
+        } else {
+            playerName = "Pemain Cerdas";
+        }
+        
+        initGame(); 
+    }
+
+    // --- Event Listeners ---
+    
+    startButton.addEventListener('click', setPlayerNameAndStart);
+    
+    playerNameInput.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            setPlayerNameAndStart();
+        }
+    });
+
+    submitButton.addEventListener('click', checkGuess);
+
+    guessInput.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            checkGuess();
+        }
+    });
+
+    window.onload = function() {
+        gameContentDiv.style.display = 'none';
+        nameSetupDiv.style.display = 'block';
+        playerNameInput.focus();
+        // Atur tampilan status awal agar tidak kosong
+        timeRemaining = difficultyLevels[difficultySelect.value];
+        updateScoreDisplay(); 
+    };
+</script>
+
+</body>
+</html>
